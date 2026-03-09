@@ -28,18 +28,23 @@ export default function Home() {
   };
 
   return (
-    <div className="min-h-screen bg-[#FFF8E7] flex flex-col items-center justify-center p-4 relative overflow-hidden">
-      {/* Decorative background elements */}
+    <div className="min-h-screen flex flex-col items-center justify-center p-4 relative overflow-hidden" style={{
+      backgroundImage: `url("data:image/svg+xml,%3Csvg width='100' height='100' xmlns='http://www.w3.org/2000/svg'%3E%3Cdefs%3E%3Cpattern id='kids-bg' x='0' y='0' width='100' height='100' patternUnits='userSpaceOnUse'%3E%3Ccircle cx='20' cy='20' r='15' fill='%23FFD93D' opacity='0.15'/%3E%3Ccircle cx='70' cy='30' r='12' fill='%236BCF7F' opacity='0.1'/%3E%3Ccircle cx='50' cy='70' r='18' fill='%23FF6B9D' opacity='0.1'/%3E%3Ccircle cx='85' cy='80' r='10' fill='%234ECDC4' opacity='0.15'/%3E%3C/pattern%3E%3C/defs%3E%3Crect width='100' height='100' fill='%23FFF8E7'/%3E%3Crect width='100' height='100' fill='url(%23kids-bg)'/%3E%3C/svg%3E")`,
+      backgroundSize: '100px 100px',
+      backgroundColor: '#FFF8E7',
+      backgroundAttachment: 'fixed'
+    }}>
+      {/* Animated decorative background elements */}
       <motion.div 
-        animate={{ rotate: 360 }} 
-        transition={{ duration: 50, repeat: Infinity, ease: "linear" }}
+        animate={{ rotate: 360, y: [0, -10, 0] }} 
+        transition={{ rotate: { duration: 50, repeat: Infinity, ease: "linear" }, y: { duration: 3, repeat: Infinity, ease: "easeInOut" } }}
         className="absolute -top-20 -left-20 text-primary opacity-20"
       >
         <Star className="w-64 h-64 fill-current" />
       </motion.div>
       <motion.div 
-        animate={{ rotate: -360 }} 
-        transition={{ duration: 40, repeat: Infinity, ease: "linear" }}
+        animate={{ rotate: -360, y: [0, 10, 0] }} 
+        transition={{ rotate: { duration: 40, repeat: Infinity, ease: "linear" }, y: { duration: 4, repeat: Infinity, ease: "easeInOut", delay: 0.5 } }}
         className="absolute -bottom-32 -right-32 text-accent opacity-20"
       >
         <Sparkles className="w-96 h-96 fill-current" />
@@ -74,7 +79,7 @@ export default function Home() {
         >
           <div className="mb-6">
             <label htmlFor="playerName" className="block font-display font-bold text-xl mb-2">
-              What's your name?
+              Start with your name
             </label>
             <input
               id="playerName"
