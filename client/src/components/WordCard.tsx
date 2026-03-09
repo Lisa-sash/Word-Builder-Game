@@ -141,13 +141,13 @@ export function WordCard({ word, definition, example, isDiscovered, onReveal, is
               className={cn(
                 "p-2 rounded-full transition-colors border-2",
                 isSpeaking
-                  ? "bg-primary/20 border-primary animate-pulse"
-                  : "bg-primary/10 hover:bg-primary/20 border-primary/30"
+                  ? "bg-secondary/20 border-secondary animate-pulse"
+                  : "bg-secondary/10 hover:bg-secondary/20 border-secondary/30"
               )}
               data-testid={`button-speak-${word}`}
               aria-label={`Listen to ${word}`}
             >
-              <Volume2 className="w-4 h-4 text-primary" />
+              <Volume2 className="w-4 h-4 text-secondary" />
             </button>
             <div className="p-1">
               {isExpanded ? (
@@ -187,10 +187,10 @@ export function WordCard({ word, definition, example, isDiscovered, onReveal, is
                 <motion.div
                   initial={{ opacity: 0, y: 5 }}
                   animate={{ opacity: 1, y: 0 }}
-                  className="bg-primary/10 rounded-lg px-3 py-2 flex items-center gap-2"
+                  className="bg-secondary/10 rounded-lg px-3 py-2 flex items-center gap-2"
                 >
-                  <Volume2 className="w-4 h-4 text-primary animate-pulse shrink-0" />
-                  <p className="text-sm text-primary font-semibold">{spokenText}</p>
+                  <Volume2 className="w-4 h-4 text-secondary animate-pulse shrink-0" />
+                  <p className="text-sm text-secondary font-semibold">{spokenText}</p>
                 </motion.div>
               )}
             </div>
