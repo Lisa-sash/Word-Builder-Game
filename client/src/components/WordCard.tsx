@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Volume2, Lock, ChevronDown, ChevronUp } from 'lucide-react';
+import { Volume2, Eye, ChevronDown, ChevronUp, Loader2 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 interface WordCardProps {
@@ -8,9 +8,11 @@ interface WordCardProps {
   definition?: string;
   example?: string;
   isDiscovered: boolean;
+  onReveal?: (word: string) => void;
+  isRevealing?: boolean;
 }
 
-export function WordCard({ word, definition, example, isDiscovered }: WordCardProps) {
+export function WordCard({ word, definition, example, isDiscovered, onReveal, isRevealing }: WordCardProps) {
   const [isExpanded, setIsExpanded] = useState(false);
 
   const handleSpeak = (e: React.MouseEvent) => {
@@ -34,17 +36,31 @@ export function WordCard({ word, definition, example, isDiscovered }: WordCardPr
 
   if (!isDiscovered) {
     return (
-      <div
+      <motion.div
         data-testid={`word-card-locked-${word}`}
-        className="bg-muted border-3 border-foreground/20 rounded-xl p-4 flex items-center justify-center min-h-[80px] shadow-inner"
+        whileHover={{ scale: 1.03 }}
+        whileTap={{ scale: 0.97 }}
+        onClick={() => onReveal?.(word)}
+        className={cn(
+          "bg-gradient-to-br from-muted to-muted/80 border-3 border-foreground/20 rounded-xl p-4 flex items-center justify-between min-h-[80px] shadow-inner cursor-pointer",
+          "hover:border-primary/40 hover:shadow-md transition-all",
+          isRevealing && "opacity-70 pointer-events-none"
+        )}
       >
-        <div className="flex flex-col items-center opacity-40">
-          <Lock className="w-6 h-6 mb-1 text-foreground" />
-          <div className="font-display font-bold text-lg tracking-[0.3em]">
+        <div className="flex flex-col items-start gap-1">
+          <div className="font-display font-bold text-lg tracking-[0.3em] text-foreground/40">
             {word.split('').map(() => '_').join(' ')}
           </div>
+          <span className="text-xs text-primary font-bold">Tap to reveal!</span>
         </div>
-      </div>
+        <div className="p-2 rounded-full bg-primary/10 border-2 border-primary/30">
+          {isRevealing ? (
+            <Loader2 className="w-5 h-5 text-primary animate-spin" />
+          ) : (
+            <Eye className="w-5 h-5 text-primary" />
+          )}
+        </div>
+      </motion.div>
     );
   }
 

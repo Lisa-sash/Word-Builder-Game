@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useEffect } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import { useRoute, useLocation } from 'wouter';
 import { motion, AnimatePresence } from 'framer-motion';
 import confetti from 'canvas-confetti';
@@ -23,6 +23,7 @@ export default function Game() {
   const [isShopOpen, setIsShopOpen] = useState(false);
   const [builderLetterIds, setBuilderLetterIds] = useState<string[]>([]);
   const [isShaking, setIsShaking] = useState(false);
+  const [revealingWord, setRevealingWord] = useState<string | null>(null);
 
   // If unauthorized or error, kick back to home
   useEffect(() => {
@@ -152,6 +153,26 @@ export default function Game() {
       onError: () => {
         setIsShaking(true);
         setTimeout(() => setIsShaking(false), 500);
+      }
+    });
+  };
+
+  const handleRevealWord = (word: string) => {
+    if (player.discoveredWords.includes(word)) return;
+    setRevealingWord(word);
+    discoverWord({ word }, {
+      onSuccess: () => {
+        toast({
+          title: "Word Revealed! 🎉",
+          description: `You discovered ${word} and earned coins!`,
+          className: "bg-success text-success-foreground shadow-playful-sm border-2 border-foreground font-bold",
+        });
+        fireConfetti();
+        setRevealingWord(null);
+      },
+      onError: () => {
+        toast({ title: "Oops!", description: "Something went wrong revealing that word.", variant: "destructive" });
+        setRevealingWord(null);
       }
     });
   };
@@ -288,6 +309,8 @@ export default function Game() {
                   definition={entry.definition}
                   example={entry.example}
                   isDiscovered={isDiscovered}
+                  onReveal={handleRevealWord}
+                  isRevealing={revealingWord === entry.word}
                 />
               );
             })}
