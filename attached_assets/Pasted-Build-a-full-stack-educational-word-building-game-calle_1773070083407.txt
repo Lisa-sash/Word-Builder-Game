@@ -1,0 +1,69 @@
+Build a full-stack educational word-building game called "Word Builder" aimed at grade 3 students.
+Overview:
+Players enter their name, which becomes their starting set of letter tiles. They use those letters to build real English words, earn coins, level up, and buy additional letters from a shop. All progress is persisted in a PostgreSQL database so players can return and continue where they left off.
+Home Screen (/):
+•	A welcoming, playful landing page with the title "Word Builder" displayed in a large, bouncy style inside a tilted white card with a thick border.
+•	Below the title, the tagline: "How many words can you build?"
+•	A name entry form asks "What's your name?" with a large centered text input (letters only, max 12 characters). Placeholder text: "e.g. Portia".
+•	A large "START GAME" button with an arrow icon. The button is disabled and grayed out until the name is at least 2 characters.
+•	The background has a faded kids-themed illustration image with a gradient overlay, plus decorative floating star and sparkle icons at various angles.
+•	Entering a name that already exists in the database loads that player's saved progress. A new name creates a fresh game.
+Game Screen (/game):
+If no player name is set, redirect back to home.
+The game screen has three main sections:
+1.	Header / Navbar (sticky top):
+•	A back button (arrow icon) on the left that resets the game and returns to home.
+•	The player's name displayed as "{Name}'s World" in the center.
+•	A coins display showing "R{amount}" with a coins icon (yellow teal background).
+•	A level display showing "Lv. {number}" with a trophy icon (green background).
+2.	My Letters section (appears first visually):
+•	Displays all the player's available letter tiles in a large white container with a rounded border.
+•	Each letter is a clickable tile. Letters from the player's original name are amber/gold colored. Purchased vowels are green, purchased consonants are emerald. Selected letters turn neutral gray.
+•	A count badge shows next to the section title.
+•	A "BUY LETTERS" button opens the Letter Shop dialog.
+3.	Word Builder section (appears second visually):
+•	Shows the current level goal (Level 1: "Build 2, 3, or 4 letter words!", higher levels: "Build longer words to level up!").
+•	A white drop zone area where selected letters appear as tiles.
+•	When no letters are selected, it shows "Select letters..." placeholder text.
+•	Players click letter tiles from their inventory to add them to the builder, click again to remove.
+•	Two action buttons: "CLEAR" (red, with X icon) to reset selection, and "CHECK" (green, with checkmark icon) to submit the word.
+•	CHECK validates the word against the dictionary. If valid and not already discovered, the word is saved and coins are awarded. If already found, show a toast "Already built!". If not in the dictionary, show a destructive toast "Not in dictionary!".
+4.	Word Collection section:
+•	Shows "{discovered} / {total possible} Found" count.
+•	A progress bar showing percentage of words discovered.
+•	A grid of word cards (1 column on mobile, 2 on medium, 3 on large screens).
+•	Undiscovered cards: Show blank letter placeholders (empty white rounded rectangles matching word length) with "Tap to Reveal!" text. Tapping reveals/discovers the word.
+•	Discovered cards: Show the word in large uppercase letters with a green checkmark, the definition in a muted background box with a book icon, and the example sentence in a light green box with a play button that uses the browser's Speech Synthesis API to read the word, definition, and example aloud.
+Letter Shop (modal dialog):
+•	Opens from the "BUY LETTERS" button.
+•	Header shows "LETTER SHOP" with the player's current coin balance.
+•	Two sections: Vowels (A, E, I, O, U) for R10 each, and Consonants (B-Z excluding vowels) for R20 each.
+•	Each letter tile has a price button below it. Clicking the tile or button purchases the letter if the player has enough coins. The button is disabled/faded when coins are insufficient.
+Game Mechanics:
+•	Players start with 200 coins.
+•	Starting letters come from splitting the player's name into individual uppercase characters.
+•	Building a valid word earns 20 coins. Words of 5+ letters earn an additional 50 coin bonus.
+•	Every 4 words discovered triggers a level up, which also awards 100 bonus coins.
+•	At Level 1, only words of 4 letters or fewer are shown as possibilities (plus any already-discovered longer words). Higher levels show all possible words.
+•	The dictionary contains approximately 180 grade-3 level English words with definitions and example sentences (words like ACE, AGE, CAT, DOG, PEARL, GRACE, AIRPORT, etc.).
+•	The "possible words" list is dynamically computed based on which words from the dictionary can be formed using the player's current available letters (accounting for letter frequency).
+Visual Design / Theme:
+•	Fonts: "Fredoka" for display/headings (bouncy, kid-friendly), "Nunito" for body text.
+•	Color palette: Primary is bright yellow (#FFD93D), Secondary is green (#6BCF7F), Accent is pink (#FF6B9D), Success/teal (#4ECDC4), with a white background. Dark foreground text (#2D3436).
+•	Playful UI style: Large rounded corners (1rem base radius, up to 2rem on cards), thick borders (4-8px), bottom/right border shadows that give a 3D pressed-button feel, hover animations that lift elements up, tap animations that push them down.
+•	Body background has a subtle dot grid pattern (radial gradient dots).
+•	Custom utility classes: .button-playful for interactive press effects, .card-playful for rounded shadowed cards.
+•	Animations: Use Framer Motion throughout — spring transitions for page entry, scale/rotate on hover for cards, AnimatePresence for letter tiles appearing/disappearing in the builder, smooth progress bar animations.
+•	Custom scrollbar styling (thin, rounded, semi-transparent).
+Backend / API:
+•	Express.js server with PostgreSQL database using Drizzle ORM.
+•	Single players table with columns: id (serial primary key), name (unique text), available_letters (text array), coins (integer, default 200), level (integer, default 1), discovered_words (text array, default empty).
+•	Player names are stored lowercase for case-insensitive lookup.
+•	API endpoints:
+o	POST /api/players — accepts { name }, returns existing player or creates new one with letters from the name.
+o	GET /api/players/:name — returns player data.
+o	POST /api/players/:name/buy-letter — accepts { letter, cost }, validates sufficient coins, adds letter and deducts coins.
+o	POST /api/players/:name/discover-word — accepts { word }, validates word isn't already discovered, awards coins (20 base + 50 bonus for 5+ letters), checks for level up (every 4 words, +100 coins).
+•	All request bodies validated with Zod schemas.
+•	Frontend game state is managed via React Context that makes fetch calls to the API and updates local state from the response.
+
